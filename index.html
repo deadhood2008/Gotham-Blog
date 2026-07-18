@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Gotham Blog</title>
+    <link rel="icon" type="image/png" href="https://i.pinimg.com/736x/68/0b/99/680b9960dab5d8d7aef3a516cede60e3.jpg">
+    
+    <style>
+      /* --- The stylingggg ! --- */
+      body {
+        background-color: #1a1a1a; 
+        background-image: url('https://blog.architizer.com/wp-content/uploads/THE-BATMAN.jpeg');
+        background-size: cover;
+        background-position: center top;
+        background-repeat: no-repeat;
+        background-attachment: fixed; /* Keeps the background image from scrolling */
+        
+        font-family: 'Courier New', Courier, monospace; 
+        margin: 0;
+        padding: 20px;
+        color: #333;
+      }
+
+      /* --- my layout... ughhh --- */
+      .scrapbook-container {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        text-align: center;
+        color: #f1c40f; /* yellowww for gothammmm */
+        font-size: 3rem;
+        text-transform: uppercase;
+        text-shadow: 3px 3px 0px #000, 0 0 10px rgba(241, 196, 15, 0.5);
+        margin-bottom: 40px;
+      }
+
+      /* the paper looking blocks */
+      .scrap-page {
+        position: relative; /* --- Crucial so our stamps snap to the corners of the posts! --- */
+        background-color: #fcfbe3; 
+        padding: 30px;
+        margin-bottom: 40px;
+        border-radius: 4px;
+        box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.7);
+        border-left: 8px solid #222; 
+        transform: rotate(-1deg); /* Gives it that messy notebook tilt */
+      }
+
+      /* Tilt (except it alternatesssss) */
+      .alt-tilt {
+        transform: rotate(1.5deg) !important;
+        background-color: #eaeaea; 
+      }
+
+      /* --- CUTEE POSTAGE STAMPS (they need rules so here they are >:O) --- */
+      .scrap-stamp {
+        position: absolute;
+        top: -15px;    /* keeps it at the top and not over the words */
+        right: -15px;  /* makes sure its in the right corner for all my posts */
+        width: 65px;   /* only size I find acceptable for a stamp */
+        height: auto;
+        box-shadow: 2px 2px 6px rgba(0,0,0,0.3);
+        z-index: 5;    /* so its perfect over the boxs */
+        
+        /* basically this means that if the page tilts left (-1deg), the stamp tilts right (+4deg) */
+        transform: rotate(4deg); 
+      }
+
+      /* this is the oppospite for the alt pages (alt = alternative, get it, eh eh?)! */
+      .alt-tilt .scrap-stamp {
+        /* basicall if the page tilts right (+1.5deg), the stamp tilts left (-5deg) */
+        transform: rotate(-5deg);
+      }
+
+      /* --- polariod frame thingy --- */
+      .polaroid {
+        position: relative; 
+        background: white;
+        padding: 15px 15px 30px 15px;
+        box-shadow: 3px 3px 10px rgba(0,0,0,0.3);
+        text-align: center;
+        max-width: 300px;
+        margin: 35px auto 20px auto;
+        transform: rotate(-3deg);
+      }
+
+      /* tape on the picturesss*/
+      .polaroid::before {
+        content: "";
+        position: absolute;
+        top: -15px;
+        left: 35%;
+        width: 90px;
+        height: 30px;
+        background-color: rgba(255, 255, 215, 0.5);
+        border-left: 1px dashed rgba(0,0,0,0.1);
+        border-right: 1px dashed rgba(0,0,0,0.1);
+        box-shadow: 0px 2px 5px rgba(0,0,0,0.05);
+        transform: rotate(-5deg);
+      }
+
+      .polaroid img {
+        width: 100%;
+        height: auto;
+        border: 1px solid #ddd;
+      }
+
+      /* --- the part for the suitcase in my 4th-ish block--- */
+      .suitcase-container {
+        text-align: center;
+        margin: 20px auto;
+        cursor: pointer;
+      }
+
+      .suitcase-img {
+        width: 140px; /* size for the suitcase :o */
+        height: auto;
+        display: inline-block;
+        transition: transform 0.2s ease;
+      }
+
+      .suitcase-container:hover .suitcase-img {
+        transform: scale(1.08) rotate(2deg); /* so it bounces a tiny bit */
+      }
+
+      .suitcase-label {
+        display: block;
+        font-weight: bold;
+        color: #c0392b;
+        margin-top: 10px;
+        text-transform: uppercase;
+        animation: pulse 1.5s infinite ease-in-out;
+      }
+
+      /* where the batman scary is hidden*/
+      .jumpscare-overlay {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0); /* so batman will starts small and completely invisible */
+        max-width: 85vw;
+        max-height: 85vh;
+        z-index: 100000; /* so batman can stays above everything-ish */
+        opacity: 0;
+        pointer-events: none; /* turns clicks off so it stops mouse form gettin stuckkk */
+        transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.1s ease;
+        box-shadow: 0px 0px 50px rgba(0, 0, 0, 0.9);
+        border: 4px solid #fff;
+      }
+
+      /* when they click it turn onnnn */
+      .jumpscare-overlay.active {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1); /* scales into full screen view instantly */
+        animation: mini-shake 0.15s infinite; /* slight frantic jitter effect */
+      }
+
+      @keyframes mini-shake {
+        0% { transform: translate(-51%, -49%) scale(1); }
+        50% { transform: translate(-49%, -51%) scale(1.02); }
+        100% { transform: translate(-50%, -50%) scale(1); }
+      }
+
+      @keyframes pulse {
+        0% { opacity: 0.6; }
+        50% { opacity: 1; }
+        100% { opacity: 0.6; }
+      }
+
+      /* --- My links + buttons n stuff --- */
+      a {
+        color: #c0392b; 
+        font-weight: bold;
+        text-decoration: underline dotted;
+      }
+
+      a:hover {
+        color: #e74c3c;
+      }
+
+      ul {
+        padding-left: 20px;
+      }
+
+      li {
+        margin-bottom: 10px;
+      }
+
+      .confetti-btn {
+        background-color: #f1c40f;
+        color: #1a1a1a;
+        border: 2px solid #000;
+        padding: 10px 20px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 3px 3px 0px #000;
+        margin-top: 15px;
+        border-radius: 4px;
+      }
+
+      .confetti-btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0px #000;
+      }
+
+      /* --- My dollies--- */
+      .spinning-doll {
+        position: fixed;
+        width: 60px; 
+        height: auto;
+        cursor: move;
+        z-index: 9999; /* above things */
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+
+      /* spinnyyyyy batman */
+      .batman-style {
+        top: 150px;
+        left: 50px;
+        animation: spin 8s linear infinite; 
+      }
+
+      .batmite-style {
+        top: 150px; /* spawner for my batmite baby */
+        right: 50px;
+        width: 150px;
+        /* so its flipped (im talkin bout the -1 btw) */
+        transform: scaleX(-1); 
+      }
+
+      /* if it aint spinning I dont want it */
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      /* --- THE gif (awsomeee)--- */
+      .gif-gap-container {
+        text-align: center;
+        margin: 25px 0; 
+      }
+
+      .inline-gif {
+        max-width: 200px; 
+        height: auto;
+        border-radius: 4px;
+        box-shadow: 2px 2px 8px rgba(0,0,0,0.15);
+      }
+    </style>
+    
+    <!-- confetti except i aint that good of a coder so i had to find an online code for this -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  </head>
+  
+  <body>
+    <!-- --- my butifull dragging dolls --- -->
+    <!-- Lego Batman!!!! -->
+    <img id="batmanDoll" class="spinning-doll batman-style" src="https://www.pngkey.com/png/full/313-3138615_free-png-lego-batman-head-png-png-images.png" alt="Spinning Lego Batman Head" title="Drag me!">
+
+    <!-- Batmite guy -->
+    <img id="batmiteDoll" class="spinning-doll batmite-style" src="https://static.dc.com/dc/files/default_images/Batmite_siloed_900_556e09be6e1b50.00293062.png" alt="Upside Down Batmite" title="Drag me too!">
+
+
+    <!-- ---my big ahh annoying title (change it laterrr)--- -->
+    <div class="scrapbook-container">      
+      <h1>My blog (working on it)</h1>
+
+      <!-- the first block evaaaa -->
+      <div class="scrap-page">
+        <!-- Supaman stamp (Right corner) -->
+        <img class="scrap-stamp" src="https://admin.stampsforever.com/images/NrdF2Jf6jzkTrmnNe92LRhBgqZ72ZwjgSXT3tJgr.png" alt="Scrapbook Stamp One">
+
+        <h2>Entry #1: Trying this out</h2>
+        <p>So far im not sure if I coded the background yet, because it keeps moving around but im going to refer to a code index pdf I found online to figure out how to fix it to the website so it isnt warped or looks weird... Might need to change the picture soon.</p>      
+        <p>Im gonna try to add a new link: <a href="https://www.youtube.com/watch?v=4hYt9OsBJ-Q">JUSTICE FOR GOTHAMMMMMM</a>.</p>
+      </div>
+
+      <!-- the block where i learn to add a picture andddddd i learn to add a list! -->
+      <div class="scrap-page alt-tilt">
+        <!-- Batmannnn stamp (Right corner) -->
+        <img class="scrap-stamp" src="https://admin.stampsforever.com/images/MolFo8UVsYEJHlYPW1oq8zqa9ZLtGuExrd5aEfvj.png" alt="Scrapbook Stamp Two">
+
+        <h2>List type shi</h2>  
+        
+        <div class="polaroid">
+          <img src="https://i.pinimg.com/736x/7c/06/7a/7c067a397dae5e55fed05f2bc47e0f76.jpg" alt="Batman Photo">
+          <p style="margin-top: 10px; font-style: italic; color: #666;">Subject: Batman</p>
+        </div>
+        
+        <h3>List #1</h3>
+        <ul>
+          <li>I need to buy milk</li>
+          <li>Ive run out of eggs, and I wanna bake a cake tonight</li>
+          <li>I need to make some popcorn for movie night!</li>
+        </ul>
+      </div>
+
+      <!-- the block where i use confettiiiiiii -->
+      <div class="scrap-page">
+        <!-- elastic guy stampp (Right corner) -->
+        <img class="scrap-stamp" src="https://admin.stampsforever.com/images/qazbkeishgB0DGjSHFUwx1af8Nkqf09ePouILmzR.png" alt="Scrapbook Stamp Three">
+
+        <h2>Entry #2: Trying stuff out, its workin</h2>
+        <p>Yippieeeeee im starting to understand this stuff, its kinda a hassle but im sure itll be easier once I get the hang of it!</p>
+        <p>Soooooo, now I want to learn to code buttons, that way confetti can fall from the top of the website when clicked, I saw a person online code one, so ill just try to follow their lead!</p>
+        <button class="confetti-btn" onclick="launchConfetti()">I figgured it out :O, click and try?</button>
+      </div>
+
+      <!-- the block where i try usin gifs n stuff -->
+      <div class="scrap-page alt-tilt">
+        <!-- Ollieeeeeee stamp (Right corner) -->
+        <img class="scrap-stamp" src="https://admin.stampsforever.com/images/fNaKGObja8rd7Dyh16Gl23efiJEqNerGPsgtEasy.png" alt="Scrapbook Stamp Four">
+
+        <h2>Entry #3: I found out how to use gifs~</h2>
+        <p>YOOOOOO im back with another entry!! I dunno if this website's gonna look fire on phones but all I know is that this gif is gonna look fire on my site!</p>
+        <div class="polaroid" style="max-width: 180px;">
+          <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExMHo5empneTdvajNiaHk0bm5yaGR5cGt2dmdjaWFhNjJjam4zcmF1NSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ar71Hyi0ZKejXzMoNs/giphy.gif" alt="Lego Batman at Computer GIF">
+          <p style="margin-top: 10px; font-style: italic; color: #666;">Mood: When I show my coder dad my website and he calls it basic</p>
+        </div>
+        <p>Anyway, im currently typing this up from the batcomputer (im lying) while checking on my websites code (this is true).</p>
+      </div>
+
+      <!-- the block where I play with jumping pictures n stuff-->
+      <div class="scrap-page">
+        <img class="scrap-stamp" src="https://admin.stampsforever.com/images/Pw16FwmaxUJLfKIBvzu7I01nMud7xqNZkBWVgka4.png" alt="Scrapbook Stamp Five">
+
+        <h2>Entry #4: Classified Evidence... </h2>
+        
+        <!-- Suitcase click spot (the scary batman place) -->
+        <div class="suitcase-container" onclick="triggerSuitcaseJump()">
+          <img class="suitcase-img" src="https://png.pngtree.com/png-vector/20230907/ourmid/pngtree-old-suitcase-box-png-image_9213985.png" alt="Old Suitcase Box Asset">
+          <span class="suitcase-label"> [ ClICK AT YOUR OWN RISK ] </span>
+        </div>
+      </div>
+
+    <!-- The block where I apoligise..-->
+    <div class="scrap-page alt-tilt">
+    <!--idk yet stamp (right side as alwayse)-->
+    <img class="scrap-stamp" src="https://admin.stampsforever.com/images/128qbyUufGIBFI162g0LDqlGWNJMfkospRJWihrD.png" alt="Scrapbook Stamp Six">
+    <h2> Entry #5: Sorry chat.. I know I did yalls dirty </h2>
+    <p> I know I know, I might have overdone it a little, but look at the pluss side, I learnt how to make flashing images !
+    </div>
+
+    </div> 
+
+    <!-- This is so batman creepy will flies forward out at the screen -->
+    <img id="jumpscarePhoto" class="jumpscare-overlay" src="https://i.pinimg.com/736x/52/75/65/5275652fb648c8a6792856e25ce68e53.jpg" alt="Scare Popout Element">
+
+
+    <!-- ---this is the java coding thing that took me an hour and a lot of crying, please dont touch this T_T --- -->
+    <script>
+      // 1. confetti!!
+      function launchConfetti() {
+        confetti({
+          particleCount: 150,
+          spread: 80,
+          origin: { y: 0.6 }
+        });
+      }
+
+      // 2. The jumping image thinggyyy
+      function triggerSuitcaseJump() {
+        const secretPhoto = document.getElementById('jumpscarePhoto');
+        
+        // so it jumps out and shakesssss :L
+        secretPhoto.classList.add('active');
+        
+        // so its back inside the suitcase after like... .8 seconds!
+        setTimeout(() => {
+          secretPhoto.classList.remove('active');
+        }, 800); 
+      }
+
+      // 3. this is for the draggable stuff
+      function makeElementDraggable(element) {
+        let isDragging = false;
+        let offsetX, offsetY;
+
+        // clickys
+        const startDrag = (e) => {
+          isDragging = true;
+          // fo computer anddddd phone
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          
+          // so it knows where ma mouse isss
+          offsetX = clientX - element.getBoundingClientRect().left;
+          offsetY = clientY - element.getBoundingClientRect().top;
+        };
+
+        // for clean movement yeyeye
+        const drag = (e) => {
+          if (!isDragging) return;
+          e.preventDefault(); // so scroll on phones is clean
+          
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          
+          // Follow the mouse ahhh stuff
+          element.style.left = `${clientX - offsetX}px`;
+          element.style.top = `${clientY - offsetY}px`;
+        };
+
+        // So its not alwayse on ma mouse
+        const stopDrag = () => {
+          isDragging = false;
+        };
+
+        // for computer users !!!!
+        element.addEventListener('mousedown', startDrag);
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', stopDrag);
+
+        // for phone users ughhhhh
+        element.addEventListener('touchstart', startDrag);
+        document.addEventListener('touchmove', drag, { passive: false });
+        document.addEventListener('touchend', stopDrag);
+      }
+
+      // drag systems fo my butiful dolls hehehe
+      const batman = document.getElementById('batmanDoll');
+      const batmite = document.getElementById('batmiteDoll');
+      makeElementDraggable(batman);
+      makeElementDraggable(batmite);
+    </script>
+  </body>
+</html>
